@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="制作物と興味の記録">
+    <title>Portfolio</title>
+    <style>
+        :root {
+            --bg: #edf5ec;
+            --paper: #fbfdf9;
+            --ink: #242923;
+            --muted: #778477;
+            --line: #d8e4d6;
+            --accent: #496b50;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Arial, "Noto Sans JP", sans-serif;
+            line-height: 1.7;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .top {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            background: rgba(237, 245, 236, .92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .nav {
+            max-width: 1000px;
+            margin: auto;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .brand {
+            font-size: 1rem;
+            font-weight: 750;
+            letter-spacing: .04em;
+        }
+
+        .links {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .links a {
+            font-size: .82rem;
+            color: var(--muted);
+        }
+
+        .links a:hover,
+        .links a[aria-current="page"] {
+            color: var(--accent);
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 0 24px;
+            min-height: calc(100vh - 130px);
+        }
+
+        .panel[hidden] {
+            display: none;
+        }
+
+        .panel:not([hidden]) {
+            animation: riseIn .52s cubic-bezier(.2, .75, .25, 1) both;
+        }
+
+        @keyframes riseIn {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero {
+            padding: 76px 0 34px;
+            max-width: 700px;
+        }
+
+        .kicker {
+            font-size: .72rem;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            font-weight: 500;
+            letter-spacing: -.06em;
+            line-height: 1.15;
+            margin: 16px 0 20px;
+        }
+
+        .intro {
+            max-width: 520px;
+            color: var(--muted);
+            font-size: .98rem;
+        }
+
+        .section {
+            padding: 25px 0 70px;
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            margin-bottom: 22px;
+            gap: 16px;
+        }
+
+        .section-head h2,
+        .page-title h1 {
+            font-size: 1.6rem;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .section-head span {
+            font-size: .8rem;
+            color: var(--muted);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            display: block;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            padding: 24px;
+            min-height: 170px;
+            transition: transform .2s, border-color .2s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: #bdc8bd;
+        }
+
+        .num {
+            font-size: .72rem;
+            color: var(--muted);
+            letter-spacing: .1em;
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 26px 0 7px;
+        }
+
+        .card p {
+            font-size: .84rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .page-title {
+            padding: 64px 0 30px;
+        }
+
+        .page-title p {
+            color: var(--muted);
+            font-size: .9rem;
+            margin: 8px 0 0;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .detail {
+            padding: 24px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+
+        .detail h3 {
+            font-size: .95rem;
+            margin: 0 0 10px;
+        }
+
+        .detail p {
+            font-size: .88rem;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .frame-wrap {
+            border: 1px solid var(--line);
+            background: #fff;
+        }
+
+        .frame {
+            width: 100%;
+            height: calc(100vh - 180px);
+            min-height: 700px;
+            border: 0;
+            display: block;
+        }
+
+        .note {
+            font-size: .78rem;
+            color: var(--muted);
+        }
+
+        /* Life timeline */
+        .timeline {
+            position: relative;
+            max-width: 760px;
+            margin: 0 0 70px 8px;
+            padding-left: 30px;
+            border-left: 1px solid #b8cdb7;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding: 0 0 30px 8px;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -37px;
+            top: 9px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 4px solid var(--bg);
+            box-shadow: 0 0 0 1px #b8cdb7;
+        }
+
+        .timeline-year {
+            display: inline-block;
+            margin-bottom: 8px;
+            color: var(--accent);
+            font-size: .82rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+        }
+
+        .timeline-card {
+            padding: 20px 22px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+
+        .timeline-card h2 {
+            margin: 0 0 6px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .timeline-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .88rem;
+            white-space: pre-line;
+        }
+
+        footer {
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .76rem;
+            padding: 22px 24px;
+            margin-top: 45px;
+        }
+
+        footer div {
+            max-width: 1000px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 650px) {
+            .nav {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px 20px;
+            }
+
+            .links {
+                gap: 16px;
+            }
+
+            .hero {
+                padding: 55px 0 25px;
+            }
+
+            .grid,
+            .details {
+                grid-template-columns: 1fr;
+            }
+
+            .card {
+                min-height: 135px;
+            }
+
+            .card h3 {
+                margin-top: 15px;
+            }
+
+            .frame {
+                min-height: 650px;
+                height: 75vh;
+            }
+
+            .timeline {
+                margin-left: 4px;
+                padding-left: 23px;
+            }
+
+            .timeline-item::before {
+                left: -30px;
+            }
+
+            .timeline-card {
+                padding: 17px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                transition: none !important;
+                animation: none !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* お知らせ（折り畳み式） */
+        .news-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .news-item {
+            background: var(--paper);
+            border: 1px solid var(--line);
+        }
+
+        .news-item summary {
+            list-style: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 16px 20px;
+        }
+
+        .news-item summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .news-item summary::after {
+            content: "＋";
+            margin-left: auto;
+            color: var(--accent);
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .news-item[open] summary::after {
+            content: "－";
+        }
+
+        .news-item summary:hover {
+            background: rgba(73, 107, 80, .05);
+        }
+
+        .news-date {
+            font-size: .78rem;
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: .04em;
+        }
+
+        .news-time {
+            font-size: .76rem;
+            color: var(--muted);
+        }
+
+        .news-title {
+            font-size: .92rem;
+            font-weight: 600;
+        }
+
+        .news-body {
+            padding: 4px 20px 20px;
+            border-top: 1px solid var(--line);
+        }
+
+        .news-body p {
+            margin: 14px 0 0;
+            font-size: .88rem;
+            color: var(--muted);
+            white-space: pre-line;
+        }
+
+        @media (max-width: 650px) {
+            .news-item summary {
+                padding: 14px 16px;
+                gap: 6px 12px;
+            }
+
+            .news-title {
+                width: 100%;
+                order: 3;
+            }
+
+            .news-body {
+                padding: 4px 16px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="top">
+        <nav class="nav" aria-label="メインナビゲーション">
+            <a class="brand" href="#top" data-view="top">PORTFOLIO</a>
+            <div class="links">
+                <a href="#top" data-view="top" aria-current="page">Top</a>
+                <a href="#about" data-view="about">About</a>
+                <a href="#timeline" data-view="timeline">Timeline</a>
+                <a href="https://kentokemmotsu.github.io/Reading_journal/" target="_blank"
+                    rel="noopener noreferrer">Reading log</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="panel" data-panel="top">
+            <div class="hero">
+                <div class="kicker">Personal Portfolio</div>
+                <h2>けんと｜Kento</h2>
+            </div>
+            <section class="section" aria-labelledby="contents-title">
+                <div class="section-head">
+                    <h2 id="contents-title">Contents</h2>
+                    <span>Explore</span>
+                </div>
+                <div class="grid">
+                    <a class="card" href="#about" data-view="about">
+                        <span class="num">01 / ABOUT</span>
+                        <h3>プロフィール</h3>
+                        <p></p>
+                    </a>
+                    <a class="card" href="#timeline" data-view="timeline">
+                        <span class="num">02 / LIFE TIMELINE</span>
+                        <h3>人生年表</h3>
+                        <p></p>
+                    </a>
+                </div>
+            </section>
+            <!-- ↓ ここから追加 -->
+            <section class="section" aria-labelledby="news-title">
+                <div class="section-head">
+                    <h2 id="news-title">お知らせ</h2>
+                    <span>News</span>
+                </div>
+                <div class="news-list">
+                    <!-- お知らせは、下の <details> を複製して上に追加してください -->
+                    <details class="news-item">
+                        <summary>
+                            <time class="news-date" datetime="2026-10-01">2026/10/12</time>
+                            <span class="news-title">本棚Webアプリ「MyBooks!」を公開しました</span>
+                        </summary>
+                        <div class="news-body">
+                            <p>パーソナル本棚Webアプリを公開しました。ページは<a href="https://kentokemmotsu.github.io/MyBooks/" target="_blank" rel="noopener noreferrer">こちら</a></p>
+                        </div>
+                    </details>
+                    <details class="news-item">
+                        <summary>
+                            <time class="news-date" datetime="2026-10-01">2026/10/12</time>
+                            <span class="news-title">サイトを公開しました</span>
+                        </summary>
+                        <div class="news-body">
+                            <p>本サイトをGitHub Pagesで公開しました。<br>コンテンツをお楽しみください。</p>
+                        </div>
+                    </details>
+                </div>
+            </section>
+            <!-- ↑ ここまで追加 -->
+
+        </section>
+        </section>
+
+        </section>
+
+        <section class="panel" data-panel="works" hidden>
+            <div class="page-title">
+                <div class="kicker">Selected work</div>
+                <h1>制作物</h1>
+            </div>
+            <div class="grid">
+                <div class="card">
+                    <span class="num">02 / LEARNING</span>
+                    <h3>ネットワーク学習</h3>
+                    <p>学んだ技術を整理・実践。</p>
+                </div>
+                <div class="card">
+                    <span class="num">03 / EXPERIMENT</span>
+                    <h3>Next project</h3>
+                    <p>制作物を随時追加します。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" data-panel="about" hidden>
+            <div class="page-title">
+                <div class="kicker">About</div>
+                <h1>プロフィール</h1>
+            </div>
+            <div class="details">
+                <article class="detail">
+                    <h3>分野</h3>
+                    <p>ネットワーク（設計／構築／運用・保守）<br>
+                        旅行（国内／海外）<br>
+                        英語会話（いろんな方と英語で話したい）
+                    </p>
+                </article>
+                <article class="detail">
+                    <h3>目標</h3>
+                    <p>LinuC Level 1 認定取得</p>
+                </article>
+                <article class="detail">
+                    <h3>Links</h3>
+                    <p><a href="https://github.com/KentoKemmotsu" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    </p>
+                    <p><a href="https://note.com/k_kento" target="_blank" rel="noopener noreferrer">Note</a></p>
+                    <p><a href="https://qiita.com/KentoKemmotsu" target="_blank" rel="noopener noreferrer">Qiita</a></p>
+                </article>
+            </div>
+        </section>
+
+        <section class="panel" data-panel="timeline" hidden>
+            <div class="page-title">
+                <div class="kicker">Life Timeline</div>
+                <h1>人生年表</h1>
+            </div>
+
+            <!-- 年表のデータは、下の .timeline-item を複製して編集してください。 -->
+            <div class="timeline">
+                <article class="timeline-item">
+                    <span class="timeline-year">2001年6月</span>
+                    <div class="timeline-card">
+                        <h2>誕生</h2>
+                        <p>元気なベイビーとして誕生</p>
+                    </div>
+                </article>
+                <article class="timeline-item">
+                    <span class="timeline-year">2015年8月</span>
+                    <div class="timeline-card">
+                        <h2>人生で初めての海外に行く（町内留学生交換プログラム）</h2>
+                        <p>人生で初めての海外はとても刺激的で、多くのことを学ぶことができた。</p>
+                    </div>
+                </article>
+                <article class="timeline-item">
+                    <span class="timeline-year">2017年4月</span>
+                    <div class="timeline-card">
+                        <h2>高校入学</h2>
+                        <p>家庭科と福祉を専門に学ぶ。</p>
+                    </div>
+                </article>
+                <article class="timeline-item">
+                    <span class="timeline-year">2020年4月</span>
+                    <div class="timeline-card">
+                        <h2>新潟情報専門学校（大学併修科）入学<br>北海道情報大学（通信教育部経営情報学部システム情報学科）入学</h2>
+                        <p>めっちゃすごい友達に出会う。友達の存在はでかい。</p>
+                    </div>
+                </article>
+                <article class="timeline-item">
+                    <span class="timeline-year">2023年8月</span>
+                    <div class="timeline-card">
+                        <h2>Seattleに短期留学（HIU科目）</h2>
+                        <p>海外事情（米国編）に参加。貴重な体験とかけがえのない仲間と出会う。</p>
+                    </div>
+                </article>
+                <article class="timeline-item">
+                    <span class="timeline-year">2024年3月</span>
+                    <div class="timeline-card">
+                        <h2>新潟情報専門学校（大学併修科）卒業<br>北海道情報大学（通信教育部経営情報学部システム情報学科）卒業</h2>
+                        <p>人生でITをしっかりと学んだ。まだまだであるが。</p>
+                    </div>
+                </article>
+                <article class="timeline-item">
+                    <span class="timeline-year">2024年4月</span>
+                    <div class="timeline-card">
+                        <h2>入社</h2>
+                        <p>IT系専門学校グループで「広報（名古屋校）」として入社</p>
+                    </div>
+                </article>
+                <article class="timeline-item">
+                    <span class="timeline-year">2025年4月</span>
+                    <div class="timeline-card">
+                        <h2>異動</h2>
+                        <p>IT系専門学校グループで「教務（新潟校）」に異動</p>
+                    </div>
+                </article>
+                <article class="timeline-item">
+                    <span class="timeline-year">2025年11月</span>
+                    <div class="timeline-card">
+                        <h2>パートナーと出会う</h2>
+                        <p>現在のパートナーと出会った。今、とても幸せ。</p>
+                    </div>
+                </article>
+                <article class="timeline-item">
+                    <span class="timeline-year">現在</span>
+                    <div class="timeline-card">
+                        <h2>社会人3年目</h2>
+                        <p>講師として勤務中。専門はネットワークとセキュリティ。</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div><span>© 2026 Portfolio. Created by Kento</span><span>Personal website</span></div>
+    </footer>
+
+    <script>
+        (() => {
+            const panels = [...document.querySelectorAll("[data-panel]")];
+            const links = [...document.querySelectorAll("[data-view]")];
+            const frame = document.getElementById("bookFrame");
+            const allowed = ["top", "works", "about", "timeline"];
+            let current = "";
+
+            function show(name, push = true) {
+                if (!allowed.includes(name)) name = "top";
+
+                panels.forEach(panel => {
+                    panel.hidden = panel.dataset.panel !== name;
+                });
+
+                links.forEach(link => {
+                    if (link.closest("nav")) {
+                        if (link.dataset.view === name) link.setAttribute("aria-current", "page");
+                        else link.removeAttribute("aria-current");
+                    }
+                });
+
+                if (name === "books" && !frame.getAttribute("src")) {
+                    frame.src = frame.dataset.src;
+                }
+
+                current = name;
+                if (push && location.hash !== "#" + name) {
+                    history.pushState({ view: name }, "", "#" + name);
+                }
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+
+            document.addEventListener("click", event => {
+                const link = event.target.closest("a[data-view]");
+                if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                show(link.dataset.view);
+            });
+
+            window.addEventListener("popstate", () => show(location.hash.slice(1), false));
+            window.addEventListener("hashchange", () => {
+                const name = location.hash.slice(1);
+                if (name && name !== current) show(name, false);
+            });
+
+            show(location.hash.slice(1) || "top", false);
+        })();
+    </script>
+</body>
+
+</html>
