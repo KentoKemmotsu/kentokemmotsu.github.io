@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ブラウザ初詣</title>
+<meta name="claude:search" content="ブラウザで初詣の気分を味わえる日本語の体験ページ。鳥居をくぐり、手水、参拝、おみくじ、絵馬までをボタンで順に進めます。雪の降る神社の絵と効果音つきです。">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#e8eef3;--fg:#1c2440;--sky:#b9cfe0;--snow:#fff;--red:#c8351f;--wood:#8a5a34;--gold:#b8861b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121a33;--fg:#eef0f6;--sky:#202c52;--snow:#dfe6f5;--gold:#e8bd55}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121a33;--fg:#eef0f6;--sky:#202c52;--snow:#dfe6f5;--gold:#e8bd55}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Shippori Mincho","Hiragino Mincho ProN",serif;line-height:1.9;text-align:center}
+main{max-width:520px;margin:auto;padding:16px}
+svg{width:100%;display:block;background:var(--sky);border-radius:200px 200px 6px 6px}
+h1{font-size:1.7rem;margin:16px 0 4px}
+p{margin:0 0 16px;white-space:pre-line;min-height:5.7em}
+button,input{font:inherit;border-radius:4px;padding:12px 20px;width:100%}
+button{background:var(--red);color:#fff;border:0;font-weight:800;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.5}
+input{margin-bottom:10px;border:2px solid var(--wood);background:var(--bg);color:var(--fg)}
+#sound{background:none;color:var(--fg);width:auto;font-weight:500;margin-top:8px}
+#art{transition:transform .8s;transform-origin:50% 75%}
+.shake{animation:s .15s 8}@keyframes s{50%{transform:translateX(9px) rotate(3deg)}}
+.fall{animation:f 7s linear infinite}@keyframes f{to{transform:translateY(340px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 320 320" role="img" aria-label="神社の風景"><g id="art"></g><g id="snow" fill="var(--snow)"></g></svg>
+<h1 id="title" aria-live="polite"></h1>
+<p id="text" aria-live="polite"></p>
+<input id="wish" maxlength="12" placeholder="願いごと(12文字まで)" aria-label="願いごと" hidden>
+<button id="go"></button>
+<button id="sound">音を消す</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const R=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const P=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const T=(x,y,t,s=20,c='#3a2414')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="middle">${t}</text>`;
+const ground=P('M0 250Q160 225 320 250V320H0Z','var(--snow)');
+const torii=R(75,95,20,200,'var(--red)')+R(225,95,20,200,'var(--red)')+P('M35 62Q160 90 285 62L280 88Q160 108 40 88Z','var(--red)')+R(55,125,210,14,'var(--red)');
+const scenes={
+ torii:ground+torii,
+ water:ground+P('M60 110L160 65L260 110Z','var(--wood)')+R(80,110,10,130,'var(--wood)')+R(230,110,10,130,'var(--wood)')+R(70,210,180,55,'#777f8c')+R(82,216,156,12,'#6fb4d6')+R(150,196,90,7,'#d9b777')+R(140,188,28,24,'#d9b777'),
+ hall:ground+R(60,130,200,130,'var(--wood)')+P('M15 140Q100 115 160 50Q220 115 305 140Z','#3d4a52')+R(110,160,100,100,'#2a1b12')+R(156,135,8,85,'#e8d9b0')+`<circle cx="160" cy="140" r="17" fill="#d9a62e"/>`+R(105,245,110,40,'#a8743f')+T(160,272,'賽銭',20,'#fff'),
+ kuji:ground+P('M115 95H205L215 260H105Z','var(--wood)')+R(155,60,10,40,'#e8d9b0')+T(160,160,'お',30,'#fff')+T(160,196,'み',30,'#fff')+T(160,232,'く',30,'#fff')
+};
+const ema=w=>ground+P('M60 120L160 70L260 120V250H60Z','#d9b777')+`<circle cx="160" cy="105" r="6" fill="var(--red)"/>`+T(160,150,'奉納')+T(160,192,w,w.length>8?15:21)+T(160,232,'令和九年 元日',15);
+
+let ac,mute=false,i=0;
+function tone(f,d,v=.2,at=0){if(mute)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const snd={
+ step:()=>{tone(90,.12,.4);tone(80,.12,.4,.3)},
+ water:()=>[900,1300,1100,1500].forEach((f,n)=>tone(f,.15,.08,n*.09)),
+ coin:()=>{tone(2100,.3);tone(2800,.4,.15,.12)},
+ bell:()=>[0,.25,.5].forEach(a=>[620,933,1370].forEach(f=>tone(f,1.2,.1,a))),
+ clap:()=>[1200,1900,2600].forEach(f=>tone(f,.07,.2)),
+ drum:()=>tone(75,.9,.6)
+};
+// [場面, 見出し, 説明, ボタン, 音, 拡大率]
+const S=[
+['torii','鳥居の前','あけましておめでとうございます。\n雪の朝、神社に着きました。\n鳥居の前で軽く一礼しましょう。','一礼してくぐる','step',1],
+['torii','参道','真ん中は神様の通り道とされます。\n端を歩いて進みましょう。','参道を歩く','step',1.35],
+['torii','もう少し','雪を踏む音がします。\n拝殿の手前に手水舎が見えてきました。','手水舎へ向かう','step',1.8],
+['water','手水(左手)','右手で柄杓を持ち、左手を清めます。','左手を清める','water'],
+['water','手水(右手)','左手に持ちかえて、右手を清めます。','右手を清める','water'],
+['water','手水(口)','左の手のひらに水を受け、口をすすぎます。','口をすすぐ','water'],
+['water','手水(柄)','もう一度左手を清め、柄杓を立てて柄を流します。','拝殿へ向かう','water'],
+['hall','お賽銭','拝殿の前に着きました。\nお賽銭をそっと入れます。','お賽銭を入れる','coin'],
+['hall','鈴','鈴を鳴らして、ごあいさつ。','鈴を鳴らす','bell'],
+['hall','二礼','深いおじぎを二回します。','一礼目','step'],
+['hall','二礼','もう一度、深く。','二礼目','step'],
+['hall','二拍手','胸の前で手を合わせ、二回打ちます。','パン','clap'],
+['hall','二拍手','もうひとつ。','パン','clap'],
+['hall','祈る','手を合わせたまま、昨年の感謝と今年の願いを心の中で。','祈り終える'],
+['hall','一礼','最後にもう一度、深く一礼します。','一礼する','drum'],
+['kuji','おみくじ','筒をよく振って、一本引きましょう。','おみくじを引く'],
+['kuji','','','絵馬を書きに行く'],
+['ema','絵馬','今年の願いを書いて奉納しましょう。','絵馬を奉納する','drum'],
+['ema','よいお年になりますように','参拝を終えました。\n帰り道は足元に気をつけて。','もう一度お参りする','bell']];
+const luck=[['大吉','願い事:思いのほか早く叶う。\n健康:心配なし。'],['中吉','学び・仕事:続けた分だけ実る。\n待ち人:春に来る。'],['小吉','金運:小さな喜びあり。\n旅行:近場が吉。'],['吉','縁:身近な人を大切に。\n失せ物:低い所を探せ。'],['末吉','焦らず待てば道が開く。\n健康:よく眠ること。']];
+function draw(){const [sc,t,x,b,,z]=S[i];
+ $('art').innerHTML=sc=='ema'?ema(''):scenes[sc];
+ if(i==18)$('art').innerHTML=ema($('wish').value.trim()||'無病息災');
+ $('art').style.transform=`scale(${z||1})`;
+ $('title').textContent=t;$('text').textContent=x;$('go').textContent=b;
+ $('wish').hidden=i!=17;}
+$('go').onclick=()=>{
+ const s=S[i][4];if(s)snd[s]();
+ if(i==15){$('go').disabled=true;$('art').classList.add('shake');[0,.2,.4,.6,.8].forEach(a=>tone(500,.06,.15,a));
+  setTimeout(()=>{const l=luck[Math.random()*luck.length|0];i=16;draw();$('title').textContent=l[0];$('text').textContent=l[1];$('art').classList.remove('shake');$('go').disabled=false;snd.bell()},1300);return}
+ if(i==18)$('wish').value='';
+ i=(i+1)%S.length;draw()};
+$('sound').onclick=e=>{mute=!mute;e.target.textContent=mute?'音を出す':'音を消す'};
+$('snow').innerHTML=Array.from({length:35},()=>`<circle class="fall" cx="${Math.random()*320}" cy="-10" r="${1+Math.random()*2}" style="animation-delay:-${Math.random()*7}s"/>`).join('');
+draw();
+</script>
+</body>
+</html>
